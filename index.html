@@ -3,272 +3,921 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luminal Fast vs. Slow, side by side (unofficial concept by Yash Gandhi)</title>
-<meta name="description" content="An unofficial concept: see DeepSeek Fast and DeepSeek Slow on Luminal stream side by side, then find the right mode for your workload with time and cost per month from Luminal's published prices.">
+<title>Switch to Luminal: cost, speed, rate-limit check and drop-in code</title>
+<meta name="description" content="Unofficial switching kit for Luminal's hosted DeepSeek API. Enter your workload and current provider, see monthly cost on deepseek-fast, deepseek-slow and DeepSeek V4.1 Flash, time per answer, a rate-limit check, and copy drop-in code for Python, Node, LangChain, LiteLLM, Vercel AI SDK and curl.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Luminal Fast vs. Slow, side by side (unofficial concept)">
-<meta property="og:description" content="Race the two modes, then see what speed costs for your workload, using Luminal's published prices and speeds.">
+<meta property="og:title" content="Switch to Luminal: cost, speed and drop-in code">
+<meta property="og:description" content="Price your workload on deepseek-fast vs deepseek-slow vs your current provider, check default rate limits, and copy the exact code change for your SDK.">
 <meta property="og:url" content="https://yashgandhi876.github.io/luminal-concept/">
 <meta property="og:image" content="https://yashgandhi876.github.io/luminal-concept/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Luminal Fast vs. Slow, side by side (unofficial concept)">
-<meta name="twitter:description" content="Race the two modes and price the difference for your workload.">
-<link rel="canonical" href="https://yashgandhi876.github.io/luminal-concept/">
-<meta name="theme-color" content="#07080d">
+<meta name="twitter:title" content="Switch to Luminal: cost, speed and drop-in code">
+<meta name="twitter:description" content="Price your workload on deepseek-fast vs deepseek-slow vs your current provider, check default rate limits, and copy the exact code change for your SDK.">
+<meta name="twitter:image" content="https://yashgandhi876.github.io/luminal-concept/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07080d;--bg2:#0d0f18;--panel:#11141f;--line:#222739;--ink:#f1f3fa;--muted:#a3a9c2;--soft:#6d7390;
-  --fast:#ffd84d;--slow:#6ee7ff;--accent:#ffd84d;--good:#7cf2b0;
-  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#1b1a33 0%,transparent 60%),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+:root{
+  --bg:#0b0c0f; --panel:#121419; --panel2:#171a20; --line:#242832; --line2:#2f3440;
+  --text:#eceef2; --muted:#9aa1ad; --dim:#6b7280;
+  --accent:#f4c95d; --accent-ink:#1a1405; --fast:#7cc4ff; --slow:#b9a3ff; --classic:#8fd3b6; --cur:#c9ccd3;
+  --ok:#5fd39a; --warn:#f4b35d; --bad:#ff7a7a;
+  --r:12px; --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
 a{color:var(--accent)}
-.banner{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--fast);color:#211a00;font-size:13px;font-weight:700;text-align:center;padding:7px 12px}
-.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:56px 0 8px}
-.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}.brand small{color:var(--soft);font-weight:500;font-size:12.5px;margin-left:8px}
-nav .links{display:flex;gap:18px;font-size:14px}nav .links a{color:var(--muted);text-decoration:none}
-.hero{text-align:center;padding:40px 0 26px}
-h1{font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.04em;margin:0 0 14px}
-h1 .beam{background:linear-gradient(90deg,var(--slow),#fff 45%,var(--fast));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{color:var(--muted);font-size:18px;max-width:38em;margin:0 auto 22px}
-.btn{display:inline-flex;gap:8px;align-items:center;padding:12px 18px;border-radius:10px;font-weight:800;text-decoration:none;font-size:15px;border:1px solid transparent;font-family:inherit;cursor:pointer}
-.btn.primary{background:var(--fast);color:#1c1600}.btn.ghost{border-color:var(--line);color:var(--ink);background:transparent}
-.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid #8b80ff;outline-offset:2px}
-.race{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px;text-align:left}
-.lane{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.lane .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.lane .hd b{font-family:var(--mono);font-size:13.5px}
-.lane.fast .hd b{color:var(--fast)}.lane.slow .hd b{color:var(--slow)}
-.lane .hd .tag{font-size:11.5px;color:var(--soft)}
-.lane .hd .meter{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-.lane .out{height:250px;overflow:auto;padding:14px 16px;font-size:14.5px;color:#dfe3f2;white-space:pre-wrap}
-.lane .bar{height:4px;background:#1a1e2c}.lane .bar i{display:block;height:100%;width:0}
-.lane.fast .bar i{background:var(--fast)}.lane.slow .bar i{background:var(--slow)}
-.lane .ft{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft);font-family:var(--mono)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
-.chip{font-family:inherit;font-size:13px;color:var(--ink);background:#151929;border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--ink);color:#0b0c12;font-weight:800}
-.note{font-size:12.5px;color:var(--soft);margin-top:12px;text-align:center}
-.illus{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#211a00;background:var(--fast);border-radius:5px;padding:1px 6px;vertical-align:2px}
-section{padding:66px 0;border-top:1px solid #161a28}
-h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.1;margin:0 0 10px}
-.sub{color:var(--muted);max-width:46em;margin:0 0 26px;font-size:16.5px}
-.calc{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-.field{margin-bottom:14px}
-.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
-.field label output{font-family:var(--mono);color:var(--ink)}
-input[type=range]{width:100%;accent-color:var(--fast)}
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mode button{font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:#151929;color:var(--muted);cursor:pointer;font-size:13.5px;text-align:left}
-.mode button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:#1b2033}
-.mode button b{display:block;color:var(--ink);font-size:14px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
-.card.rec{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
-.card .badge{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#062b18;background:var(--good);border-radius:6px;padding:2px 8px;display:none}
-.card.rec .badge{display:inline-block}
-.card h3{margin:0 0 4px;font-family:var(--mono);font-size:15px}
-.card.f h3{color:var(--fast)}.card.s h3{color:var(--slow)}
-.card .big{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
-.card .row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);padding:6px 0;border-top:1px solid #1b2030}
-.card .row span:last-child{font-family:var(--mono);color:var(--ink)}
-.verdict{margin-top:14px;padding:16px 18px;border-radius:14px;background:#141a14;border:1px solid #234a33;color:#cdf7df;font-size:15.5px}
-.code{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.codebox{background:#0a0c13;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.codebox .hd{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--soft)}
-.codebox pre{margin:0;padding:14px;font-family:var(--mono);font-size:12.3px;line-height:1.55;color:#d6dbef;white-space:pre-wrap;word-break:break-word;min-height:240px;max-height:320px;overflow:auto}
-.codebox pre .d{color:var(--soft)}.codebox pre .c{color:var(--fast)}
-details.fixes{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 22px}
-details.fixes summary{cursor:pointer;font-weight:800;font-size:20px;padding:14px 0}
-.fixlist{list-style:none;padding:0;margin:0 0 14px}
-.fixlist li{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
-.fixlist b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
-.fixlist .was{color:#ffb4a1}
-footer{padding:36px 0 60px;color:var(--soft);font-size:13px;border-top:1px solid #161a28}
-@media (max-width:900px){.race,.calc,.cards,.code{grid-template-columns:1fr}.fixlist li{grid-template-columns:1fr;gap:6px}nav .links{display:none}.lane .out{height:200px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.banner{background:#1b1708;color:#f1dfa8;border-bottom:1px solid #3a3115;font-size:13px;text-align:center;padding:7px 14px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{padding:36px 0 18px}
+.eyebrow{font:500 12px/1 var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.12;margin:12px 0 10px;letter-spacing:-.02em}
+.lede{color:var(--muted);max-width:760px;margin:0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.steps a{font:500 12px/1 var(--mono);color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:7px 10px;border-radius:999px}
+.steps a:hover{color:var(--text);border-color:var(--line2)}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel h2{font-size:15px;margin:0 0 4px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.panel h2 .n{font:600 11px/1 var(--mono);color:var(--accent-ink);background:var(--accent);border-radius:999px;width:20px;height:20px;display:inline-grid;place-items:center}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.sticky{position:sticky;top:12px}
+.field{margin:12px 0}
+.field label,.lbl{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#cfd3da;margin-bottom:5px}
+.field label .hint{color:var(--dim);font-weight:400}
+input[type=number],input[type=text],select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:9px 10px;font:14px var(--mono)}
+select{font-family:Inter,system-ui,sans-serif}
+input[type=number]:focus,select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(244,201,93,.18)}
+input.invalid{border-color:var(--bad)}
+.err{color:var(--bad);font-size:12px;margin-top:4px;min-height:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row output{font:500 13px var(--mono);min-width:52px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--line2);color:#cfd3da;border-radius:999px;padding:6px 10px;font-size:12.5px;cursor:pointer;transition:border-color .15s,background .15s}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.note{font-size:12px;color:var(--dim);margin:6px 0 0}
+.tag{display:inline-block;font:500 10.5px/1 var(--mono);padding:3px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--muted);vertical-align:middle}
+hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+/* results */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;position:relative;transition:border-color .2s,transform .2s}
+.card.best{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.card .k{font:500 11px/1.3 var(--mono);color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.card .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--muted)}
+.card .badge{position:absolute;top:-9px;right:10px;background:var(--accent);color:var(--accent-ink);font:600 10px/1 var(--mono);padding:4px 6px;border-radius:5px}
+.bars{margin-top:14px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;font-size:12.5px}
+.bar .name{color:#cfd3da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track{height:12px;background:#0f1115;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{height:100%;border-radius:999px;width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar .amt{font:500 12.5px var(--mono);text-align:right}
+.reco{margin-top:16px;border:1px solid var(--line2);border-radius:10px;padding:14px;background:linear-gradient(180deg,rgba(244,201,93,.07),rgba(244,201,93,0))}
+.reco h3{margin:0 0 6px;font-size:15px}
+.reco p{margin:4px 0;color:#d6d9df;font-size:14px}
+.reco .big{font-size:18px;font-weight:700;color:var(--text)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kv div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kv b{display:block;font:600 15px var(--mono)}
+.kv span{font-size:11.5px;color:var(--muted)}
+/* speed */
+.speed{display:grid;gap:10px;margin-top:6px}
+.lane{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:12.5px}
+.lane .track{height:10px;background:#0f1115;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lane .fill{height:100%;width:0;border-radius:999px}
+.lane .t{font:500 12.5px var(--mono);text-align:right}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.small{padding:5px 9px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* limits */
+table.lim{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.lim th,table.lim td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.lim th{color:var(--muted);font-weight:500;font-size:12px}
+table.lim td.num{font-family:var(--mono);text-align:right}
+table.lim th.num{text-align:right}
+.st{font:600 11px/1 var(--mono);padding:4px 7px;border-radius:5px;white-space:nowrap}
+.st.ok{background:rgba(95,211,154,.13);color:var(--ok)}
+.st.tight{background:rgba(244,179,93,.14);color:var(--warn)}
+.st.over{background:rgba(255,122,122,.14);color:var(--bad)}
+.st.na{background:#1d2028;color:var(--dim)}
+.callout{margin-top:12px;border-left:3px solid var(--warn);background:rgba(244,179,93,.06);padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+.callout.good{border-color:var(--ok);background:rgba(95,211,154,.06)}
+/* code */
+.codebar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px}
+.codebar .field{margin:0;min-width:180px;flex:1}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.tab{background:none;border:0;color:var(--muted);padding:9px 12px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.codebox{position:relative;margin-top:12px}
+pre{margin:0;background:#08090b;border:1px solid var(--line);border-radius:10px;padding:14px 14px;overflow:auto;font:13px/1.6 var(--mono);color:#dfe3ea;max-height:520px;tab-size:4}
+pre .c{color:#7b8494}
+pre .s{color:#a9dc8f}
+pre .w{color:var(--accent)}
+.copy{position:absolute;top:8px;right:8px}
+.diff{display:grid;gap:6px;margin:12px 0 0;font:12.5px/1.5 var(--mono)}
+.diff div{padding:6px 10px;border-radius:6px;overflow-wrap:anywhere}
+.diff .m{background:rgba(255,122,122,.08);color:#ffb3b3}
+.diff .p{background:rgba(95,211,154,.08);color:#a6efc9}
+ul.check{margin:8px 0 0;padding-left:18px;color:#d6d9df;font-size:13.5px}
+ul.check li{margin:5px 0}
+code{font-family:var(--mono);font-size:.92em;background:#1b1e25;border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+footer{color:var(--muted);font-size:12.5px;padding:26px 0 50px;border-top:1px solid var(--line);margin-top:34px}
+footer ol{padding-left:18px}
+footer li{margin:4px 0;overflow-wrap:anywhere}
+.section{margin-top:20px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;padding:9px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .sticky{position:static}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .panel{padding:14px}
+  .bar,.lane{grid-template-columns:96px 1fr 78px;font-size:12px}
+  .kv{grid-template-columns:1fr 1fr}
+  .row3{grid-template-columns:1fr 1fr 1fr}
+  .card .v{font-size:19px}
+  table.lim{font-size:12px}
+  table.lim th,table.lim td{padding:7px 4px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
-<div class="banner" role="note">Unofficial concept by Yash Gandhi. Not affiliated with or endorsed by Luminal.</div>
-<div class="wrap">
-  <nav aria-label="Concept sections"><div class="brand">Luminal <small>Fast vs. Slow, a concept</small></div>
-    <div class="links"><a href="#race">Race</a><a href="#pick">Pick a mode</a><a href="#stream">Streaming</a><a href="#fixes">What this fixes</a></div></nav>
+<div class="banner" role="note">Unofficial tool by Yash Gandhi. Not affiliated with or endorsed by Luminal.</div>
 
-  <header class="hero" id="race">
-    <h1>Inference at the <span class="beam">speed of light.</span></h1>
-    <p class="lede">Luminal serves models on its own compiled inference stack, with two ways to run DeepSeek: Fast for interactive work where response speed matters, Slow for work that can trade speed for lower token costs. Here they are, side by side.</p>
-    <div class="race" aria-label="Side by side streaming race">
-      <div class="lane fast"><div class="hd"><b>deepseek-fast</b><span class="tag">roughly 350 tok/s</span><span class="meter" id="mf">0 tok</span></div><div class="bar"><i id="bf"></i></div><div class="out" id="of" aria-live="off"></div><div class="ft"><span id="tf">0.0 s</span><span id="cf">$0.000000</span></div></div>
-      <div class="lane slow"><div class="hd"><b>deepseek-slow</b><span class="tag">roughly 40 tok/s</span><span class="meter" id="ms">0 tok</span></div><div class="bar"><i id="bs"></i></div><div class="out" id="os" aria-live="off"></div><div class="ft"><span id="ts">0.0 s</span><span id="cs">$0.000000</span></div></div>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Switching kit · Luminal hosted DeepSeek</div>
+  <h1>Switch to Luminal in one diff, with the bill and the wait time worked out first</h1>
+  <p class="lede">Enter your traffic and what you pay today. See the monthly cost on <code>deepseek-fast</code>, <code>deepseek-slow</code> and <code>deepseek-ai/DeepSeek-V4.1-Flash</code>, how long each answer takes, whether you fit the default rate limits, and copy the exact code change for your SDK. Everything runs in your browser; nothing is sent anywhere.</p>
+  <nav class="steps" aria-label="Sections">
+    <a href="#workload">1 · Workload</a><a href="#results">2 · Cost and speed</a><a href="#limits">3 · Rate limits</a><a href="#code">4 · Drop-in code</a>
+  </nav>
+</header>
+
+<div class="grid">
+  <!-- INPUTS -->
+  <div class="sticky">
+  <section class="panel" id="workload" aria-labelledby="h-work">
+    <h2 id="h-work"><span class="n">1</span>Your workload</h2>
+    <p class="sub">Start from a preset or type your own numbers. Presets other than Luminal's own example are illustrative.</p>
+    <div class="chips" role="group" aria-label="Workload presets" id="presets"></div>
+
+    <div class="field">
+      <label for="rpd">Requests per day</label>
+      <input id="rpd" type="number" inputmode="numeric" min="1" max="1000000000" step="1">
+      <div class="err" id="rpd-err" aria-live="polite"></div>
     </div>
-    <div class="controls" role="group" aria-label="Choose a prompt">
-      <button class="chip" data-p="0" aria-pressed="true">Explain a compiler in plain words</button>
-      <button class="chip" data-p="1">Review this function</button>
-      <button class="chip" data-p="2">Draft a support reply</button>
-      <button class="chip" id="replay">Replay</button>
+    <div class="row2">
+      <div class="field">
+        <label for="tin">Avg input tokens</label>
+        <input id="tin" type="number" inputmode="numeric" min="0" max="2000000" step="1">
+        <div class="err" id="tin-err" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="tout">Avg output tokens <span class="hint">incl. reasoning</span></label>
+        <input id="tout" type="number" inputmode="numeric" min="1" max="400000" step="1">
+        <div class="err" id="tout-err" aria-live="polite"></div>
+      </div>
     </div>
-    <p class="note">A simulation, not a live call: both answers are the same <span class="illus">illustrative</span> text, streamed at the speeds and output prices Luminal publishes. Real speed varies by workload, as Luminal notes.</p>
-    <div style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn primary" href="#pick">Which mode fits my workload?</a><a class="btn ghost" href="https://luminal.com/">Get an API key on luminal.com</a></div>
-  </header>
+    <div class="field">
+      <label for="cache">Input served from cache <output id="cache-o" for="cache">50%</output></label>
+      <input id="cache" type="range" min="0" max="100" step="1">
+    </div>
+    <div class="field">
+      <label for="person">Requests where a person is waiting <output id="person-o" for="person">0%</output></label>
+      <input id="person" type="range" min="0" max="100" step="1" aria-describedby="person-note">
+      <p class="note" id="person-note">0% means a batch or background job; 100% means every answer is read live by someone.</p>
+    </div>
+    <div class="field">
+      <label for="burst">Busiest hour vs daily average <output id="burst-o" for="burst">2.0×</output></label>
+      <input id="burst" type="range" min="1" max="6" step="0.1" aria-describedby="burst-note">
+      <p class="note" id="burst-note">Used only for the rate-limit check. 1.0× means traffic is perfectly flat; 2.0× is an assumption, set your own.</p>
+    </div>
+
+    <hr class="sep">
+    <h2><span class="n">2</span>What you use today</h2>
+    <p class="sub">Prices are per million tokens, USD. Presets were read on each provider's own pricing page; edit any number.</p>
+    <div class="field">
+      <label for="prov">Provider and model</label>
+      <select id="prov"></select>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="pin">Input</label><input id="pin" type="number" min="0" step="0.0001"></div>
+      <div class="field"><label for="pcache">Cache hit</label><input id="pcache" type="number" min="0" step="0.0001"></div>
+      <div class="field"><label for="pout">Output</label><input id="pout" type="number" min="0" step="0.0001"></div>
+    </div>
+    <div class="err" id="price-err" aria-live="polite"></div>
+    <div class="field" id="peak-wrap">
+      <label for="peak">Share of traffic in DeepSeek peak hours <output id="peak-o" for="peak">21%</output></label>
+      <input id="peak" type="range" min="0" max="100" step="1" aria-describedby="peak-note">
+      <p class="note" id="peak-note">DeepSeek charges double from 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays. Even traffic lands about 21% in those hours (35 of 168 hours a week). The three boxes above show the off-peak price. Luminal's prices are the same at every hour.</p>
+    </div>
+    <div class="field">
+      <label for="ptps">Current speed, tokens/sec <span class="hint">optional</span></label>
+      <input id="ptps" type="number" min="0" step="1" placeholder="Leave empty if unknown" aria-describedby="ptps-note">
+      <p class="note" id="ptps-note"></p>
+    </div>
+  </section>
+  </div>
+
+  <!-- RESULTS -->
+  <div>
+  <section class="panel" id="results" aria-labelledby="h-res">
+    <h2 id="h-res"><span class="n">3</span>Monthly cost and time per answer</h2>
+    <p class="sub" id="volume-line" aria-live="polite"></p>
+    <div class="cards" id="cards"></div>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+
+    <div class="reco" aria-live="polite">
+      <h3>Recommendation</h3>
+      <p class="big" id="reco-title"></p>
+      <p id="reco-body"></p>
+      <div class="kv" id="reco-kv"></div>
+    </div>
+
+    <h3 style="font-size:14px;margin:18px 0 4px">Time to generate one average answer</h3>
+    <p class="note" style="margin-top:0">Output tokens divided by tokens per second. Excludes network time and time to first token. Press replay to see the difference.</p>
+    <div class="speed" id="speed"></div>
+    <div class="actions">
+      <button class="btn small" id="replay" type="button">Replay</button>
+      <button class="btn small" id="share" type="button">Copy link to this estimate</button>
+      <button class="btn small" id="summary" type="button">Copy summary</button>
+    </div>
+  </section>
+
+  <section class="panel section" id="limits" aria-labelledby="h-lim">
+    <h2 id="h-lim"><span class="n">4</span>Will it fit the default rate limits?</h2>
+    <p class="sub">Default accounts: 25 requests per minute on <code>deepseek-fast</code>, 45 on <code>deepseek-slow</code>, 80 shared across all text models and keys, and 10 requests per second at burst. Limits are token buckets, so short bursts are fine; a sustained rate above the bucket gets 429s.</p>
+    <table class="lim">
+      <thead><tr><th scope="col">Bucket</th><th scope="col" class="num">Your avg RPM</th><th scope="col" class="num">Busy-hour RPM</th><th scope="col" class="num">Limit</th><th scope="col">Status</th></tr></thead>
+      <tbody id="lim-body"></tbody>
+    </table>
+    <div id="lim-callout"></div>
+  </section>
+
+  <section class="panel section" id="code" aria-labelledby="h-code">
+    <h2 id="h-code"><span class="n">5</span>Drop-in code</h2>
+    <p class="sub">Luminal's API is OpenAI-compatible, so the switch is a new base URL, a Luminal key and a model id. Pick your stack and copy.</p>
+    <div class="codebar">
+      <div class="field">
+        <label for="cmodel">Model</label>
+        <select id="cmodel">
+          <option value="auto">Use the recommendation</option>
+          <option value="deepseek-slow">deepseek-slow</option>
+          <option value="deepseek-fast">deepseek-fast</option>
+          <option value="route">Route: fast when a person waits, slow otherwise</option>
+          <option value="deepseek-ai/DeepSeek-V4.1-Flash">deepseek-ai/DeepSeek-V4.1-Flash</option>
+        </select>
+      </div>
+      <div class="field" style="flex:0 0 auto;min-width:0">
+        <span class="lbl" id="stream-l">Response</span>
+        <div class="chips" role="group" aria-labelledby="stream-l">
+          <button class="chip" type="button" id="st-off" aria-pressed="true">Single JSON</button>
+          <button class="chip" type="button" id="st-on" aria-pressed="false">Streaming</button>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="SDK" id="tabs"></div>
+    <div class="diff" id="diff" aria-label="What changes"></div>
+    <div class="codebox">
+      <pre id="codepre" tabindex="0" role="tabpanel" aria-labelledby=""><code id="codeout"></code></pre>
+      <button class="btn small copy" id="copycode" type="button">Copy</button>
+    </div>
+    <h3 style="font-size:14px;margin:18px 0 0">Before you flip production traffic</h3>
+    <ul class="check" id="checklist">
+      <li>Check the key first: <code>curl https://flash.luminal.cloud/v1/models -H "Authorization: Bearer $LUMINAL_API_KEY"</code> lists the models your key can use, and <code>/v1/balance</code> returns your credit.</li>
+      <li>Reasoning tokens are billed as output, and the model can reason before it writes visible text, so a very small <code>max_tokens</code> can end before any answer appears. Leave headroom.</li>
+      <li>On 429, wait for <code>Retry-After</code>. The official OpenAI SDKs retry 429 and 5xx for you; the snippets set <code>max_retries</code>.</li>
+      <li><code>deepseek-fast</code> and <code>deepseek-slow</code> do not fall back to another model automatically. If you need a fallback, add it in your code or router.</li>
+      <li>Keep the system prompt and earlier turns byte-identical between calls to get the cache-hit rate, and watch <code>usage.prompt_tokens_details.cached_tokens</code> to see your real cache share.</li>
+      <li>Keep the key server-side. Luminal's docs say it is shown once and should stay out of browser code and source control.</li>
+      <li id="model-note"></li>
+    </ul>
+  </section>
+  </div>
 </div>
 
-<main>
-  <section id="pick" aria-labelledby="ph">
-    <div class="wrap">
-      <h2 id="ph">What does speed cost for your workload?</h2>
-      <p class="sub">Luminal's calculator compares its price with other providers. This one answers the next question a buyer has: how much faster is Fast for me, and what does that speed cost each month? Prices are Luminal's published per-million rates. The defaults match the example on luminal.com, which comes to $324.71 a month on Slow.</p>
-      <div class="calc">
-        <div class="panel">
-          <div class="field"><label for="rq">Requests per day <output id="orq"></output></label><input id="rq" type="range" min="1000" max="1000000" step="1000" value="100000"></div>
-          <div class="field"><label for="ti">Input tokens per request <output id="oti"></output></label><input id="ti" type="range" min="64" max="16384" step="64" value="1024"></div>
-          <div class="field"><label for="to">Output tokens per request <output id="oto"></output></label><input id="to" type="range" min="32" max="8192" step="32" value="512"></div>
-          <div class="field"><label for="ch">Cache hit rate <output id="och"></output></label><input id="ch" type="range" min="0" max="95" step="5" value="50"></div>
-          <div class="field"><label>Who waits for the answer?</label>
-            <div class="mode" role="group" aria-label="Latency need">
-              <button data-m="user" aria-pressed="true"><b>A person</b>chat, IDE, live tools</button>
-              <button data-m="batch" aria-pressed="false"><b>Nobody</b>batch, evals, pipelines</button>
-            </div></div>
-        </div>
-        <div>
-          <div class="cards">
-            <div class="card f" id="cardf"><span class="badge">Recommended</span><h3>deepseek-fast</h3><div class="big" id="pf">$0</div><div style="color:var(--soft);font-size:13px">per month</div>
-              <div class="row"><span>Time per response</span><span id="lf"></span></div><div class="row"><span>Rate limit</span><span>25 RPM</span></div><div class="row"><span>Output price</span><span>$1.7100 / M</span></div></div>
-            <div class="card s" id="cards"><span class="badge">Recommended</span><h3>deepseek-slow</h3><div class="big" id="ps">$0</div><div style="color:var(--soft);font-size:13px">per month</div>
-              <div class="row"><span>Time per response</span><span id="ls"></span></div><div class="row"><span>Rate limit</span><span>45 RPM</span></div><div class="row"><span>Output price</span><span>$0.1400 / M</span></div></div>
-          </div>
-          <div class="verdict" id="verdict" role="status"></div>
-          <p class="note" style="text-align:left">Monthly cost = requests x 30 days x (uncached input + cached input + output tokens x Luminal's per-million price). Time per response is output tokens divided by the published approximate speed, ignoring network and queueing. Default accounts share 80 RPM across text models, so high request volumes need a dedicated plan.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="stream" aria-labelledby="sh">
-    <div class="wrap">
-      <h2 id="sh">The response block, filled in</h2>
-      <p class="sub">On luminal.com the hero's "Response 200 · streaming" panel is empty. Seeing the first chunks arrive is the fastest way to show what "fast" means, so here the same request streams its answer.</p>
-      <div class="code">
-        <div class="codebox"><div class="hd"><span>Request</span><span>cURL</span></div><pre id="req"></pre></div>
-        <div class="codebox"><div class="hd"><span>Response 200 · streaming</span><span class="illus">illustrative</span></div><pre id="res" aria-live="off"></pre></div>
-      </div>
-      <div style="margin-top:12px;display:flex;gap:8px"><button class="chip" id="restream">Stream again</button><button class="chip" data-sm="deepseek-fast" aria-pressed="false">as deepseek-fast</button><button class="chip" data-sm="deepseek-slow" aria-pressed="true">as deepseek-slow</button></div>
-    </div>
-  </section>
-
-  <section id="fixes" aria-labelledby="fh">
-    <div class="wrap">
-      <details class="fixes" open><summary id="fh">What this concept fixes</summary>
-        <ul class="fixlist">
-          <li><div><b>Seen on luminal.com</b><span class="was">"Fast" and "Slow" are described in words and numbers (roughly 350 vs. 40 tokens per second), but a visitor never sees the difference.</span></div><div><b>In this concept</b><span>A side by side race at the published speeds, with time and output cost ticking up live.</span></div></li>
-          <li><div><b>Seen on luminal.com</b><span class="was">The calculator answers "is Luminal cheaper than other providers", using Slow pricing, but not "which of your two modes should I use".</span></div><div><b>In this concept</b><span>A workload picker that prices both modes, shows time per response, and recommends one based on who waits for the answer.</span></div></li>
-          <li><div><b>Seen on luminal.com</b><span class="was">The hero code sample's "Response 200 · streaming" block has no content.</span></div><div><b>In this concept</b><span>The response streams in as OpenAI-compatible chunks, at either mode's speed.</span></div></li>
-        </ul>
-      </details>
-    </div>
-  </section>
-</main>
-
-<footer><div class="wrap"><p>Unofficial concept by Yash Gandhi, a software engineer. Not affiliated with or endorsed by Luminal. Model names, speeds, prices, rate limits and the calculator example come from luminal.com as of December 2026. Streamed answers are illustrative text and no API is called.</p></div></footer>
+<footer>
+  <p><strong>How the maths works.</strong> Monthly volume = requests per day × 30. Cost = uncached input × input price + cached input × cache-hit price + output × output price, per million tokens. With Luminal's own example (100,000 requests/day, 1,024 in, 512 out, 50% cache) this gives $324.71 a month on <code>deepseek-slow</code>, the same figure as luminal.com. Workload presets other than that example, the busy-hour multiplier, and the 3-second threshold for "fast enough for a person" are assumptions; change them to match your traffic. Switching from a different model family (for example an OpenAI model) changes answer quality too, so test before you move traffic.</p>
+  <p><strong>Sources</strong> (all read 11 Dec 2026):</p>
+  <ol>
+    <li>Luminal homepage, prices, speeds, rate limits, bill estimate example: <a href="https://luminal.com/">https://luminal.com/</a></li>
+    <li>Luminal pricing (per-model prices and RPM, same price at every hour, reasoning billed as output): <a href="https://www.luminal.com/pricing">https://www.luminal.com/pricing</a></li>
+    <li>Luminal docs (base URL, auth, /v1/models, /v1/balance, rate limits, Retry-After, caching, max_tokens note): <a href="https://www.luminal.com/docs">https://www.luminal.com/docs</a></li>
+    <li>DeepSeek API pricing (deepseek-flash, peak and off-peak hours): <a href="https://api-docs.deepseek.com/quick_start/pricing/">https://api-docs.deepseek.com/quick_start/pricing/</a></li>
+    <li>Together AI, DeepSeek V4.1 Flash: <a href="https://www.together.ai/lp/model/deepseek-4-1-flash">https://www.together.ai/lp/model/deepseek-4-1-flash</a></li>
+    <li>Fireworks AI, DeepSeek V4.1 Flash: <a href="https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash">https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash</a> and base URL: <a href="https://docs.fireworks.ai/tools-sdks/openai-compatibility">https://docs.fireworks.ai/tools-sdks/openai-compatibility</a></li>
+    <li>OpenRouter, DeepSeek V4.1 Flash 1017 providers (Sail Research price; per-provider throughput used as "current speed"): <a href="https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017">https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017</a></li>
+    <li>OpenAI API pricing, Standard tier: <a href="https://developers.openai.com/api/docs/pricing">https://developers.openai.com/api/docs/pricing</a></li>
+  </ol>
+  <p>Unofficial tool by Yash Gandhi. Not affiliated with or endorsed by Luminal, DeepSeek, Together AI, Fireworks AI, OpenRouter or OpenAI. Prices change; check each provider's page before you commit.</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-(function(){
-  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var PR={fast:{tps:350,in:0.4275,cache:0.0087,out:1.71,name:'deepseek-fast'},slow:{tps:40,in:0.07,cache:0.0014,out:0.14,name:'deepseek-slow'}};
-  var TEXT=[
-    "A compiler turns a program written for people into instructions written for a machine.\n\nFor AI models the idea is the same. The model is a graph of math operations. A compiler can rewrite that graph, fuse steps together and emit code shaped for one specific chip, instead of running each operation through a general purpose runtime.\n\nThe payoff is less overhead between a request and the hardware, which shows up as more tokens per second and a lower cost per token.",
-    "Two things stand out in this function.\n\n1. The loop re-reads the config on every iteration. Hoist it above the loop.\n2. The error from the network call is swallowed. Return it, or at least log it with the request id.\n\nSmaller notes: the variable name `tmp2` hides what it holds (it is the retry deadline), and the early return on an empty list can move to the top so the happy path reads straight down.\n\nWith those changes the function is shorter and failures become visible.",
-    "Hi Priya,\n\nThanks for flagging this, and sorry for the trouble. I checked your account and the duplicate charge on the 3rd was a retry from our side. I have refunded it, and you should see it back on your card within 5 to 7 business days.\n\nI also turned on a notification so you will hear from us before any future retry.\n\nIf anything else looks off, reply here and I will look at it right away.\n\nBest,\nSam"
+/*LOGIC-START*/
+var LUM = (function(){
+  var DAYS = 30;
+  var BASE_URL = "https://flash.luminal.cloud/v1";
+  var MODELS = {
+    fast:    {id:"deepseek-fast", name:"Luminal deepseek-fast", inP:0.4275, cacheP:0.0087, outP:1.71, tps:350, rpm:25, color:"var(--fast)"},
+    slow:    {id:"deepseek-slow", name:"Luminal deepseek-slow", inP:0.07, cacheP:0.0014, outP:0.14, tps:40, rpm:45, color:"var(--slow)"},
+    classic: {id:"deepseek-ai/DeepSeek-V4.1-Flash", name:"Luminal DeepSeek V4.1 Flash", inP:0.1425, cacheP:0.0029, outP:0.57, tps:null, rpm:null, color:"var(--classic)"}
+  };
+  var ACCOUNT_RPM = 80, BURST_RPS = 10, PERSON_OK_SECONDS = 3;
+  var PROVIDERS = [
+    {key:"deepseek", label:"DeepSeek API · deepseek-flash", model:"deepseek-flash", base:"https://api.deepseek.com", inP:0.15, cacheP:0.003, outP:0.60, peakMult:2, tps:176, tpsNote:"176 tok/s is OpenRouter's measured throughput for DeepSeek as a provider of this model.", sameModel:true},
+    {key:"together", label:"Together AI · DeepSeek V4.1 Flash", model:"deepseek-ai/DeepSeek-V4.1-Flash", base:"https://api.together.xyz/v1", inP:0.30, cacheP:0.006, outP:1.20, tps:188, tpsNote:"188 tok/s is OpenRouter's measured throughput for Together on this model.", sameModel:true},
+    {key:"fireworks", label:"Fireworks AI · DeepSeek V4.1 Flash", model:"accounts/fireworks/models/deepseek-v4p1-flash", base:"https://api.fireworks.ai/inference/v1", inP:0.30, cacheP:0.006, outP:1.20, tps:147, tpsNote:"147 tok/s is OpenRouter's measured throughput for Fireworks on this model.", sameModel:true},
+    {key:"sail", label:"OpenRouter · Sail Research (Luminal's own comparison)", model:"deepseek/deepseek-v4.1-flash-1017", base:"https://openrouter.ai/api/v1", inP:0.02, cacheP:0.001, outP:0.20, tps:91, tpsNote:"91 tok/s is OpenRouter's measured throughput for Sail Research on this model.", sameModel:true},
+    {key:"gpt62sol", label:"OpenAI · gpt-6.2-sol", model:"gpt-6.2-sol", base:null, inP:2.00, cacheP:0.10, outP:10.00, tps:null, tpsNote:"OpenAI does not publish a tokens-per-second figure; enter your measured speed if you have it.", sameModel:false},
+    {key:"gpt62astra", label:"OpenAI · gpt-6.2-astra", model:"gpt-6.2-astra", base:null, inP:8.00, cacheP:0.40, outP:40.00, tps:null, tpsNote:"OpenAI does not publish a tokens-per-second figure; enter your measured speed if you have it.", sameModel:false},
+    {key:"custom", label:"Something else (enter your prices)", model:null, base:null, inP:0.30, cacheP:0.03, outP:1.20, tps:null, tpsNote:"Enter your measured speed if you have it.", sameModel:false}
   ];
-  // approx tokens: ~4 chars per token
-  function toks(s){return Math.max(1,Math.round(s.length/4));}
-  var cur=0, runId=0;
-  function lane(key,el){return {o:document.getElementById('o'+el),m:document.getElementById('m'+el),b:document.getElementById('b'+el),t:document.getElementById('t'+el),c:document.getElementById('c'+el),p:PR[key]};}
-  var L=[lane('fast','f'),lane('slow','s')];
-  function race(){
-    var id=++runId, text=TEXT[cur], total=toks(text), t0=performance.now();
-    L.forEach(function(l){l.o.textContent='';l.done=false;});
-    function frame(now){
-      if(id!==runId) return;
-      var el=(now-t0)/1000, all=true;
-      L.forEach(function(l){
-        var n=reduce?total:Math.min(total,Math.floor(el*l.p.tps));
-        var chars=Math.round(text.length*n/total);
-        l.o.textContent=text.slice(0,chars); l.o.scrollTop=l.o.scrollHeight;
-        l.m.textContent=n+' / '+total+' tok';
-        l.b.style.width=(n/total*100)+'%';
-        var secs=n<total?el:total/l.p.tps;
-        l.t.textContent=(reduce?total/l.p.tps:secs).toFixed(1)+' s'+(n>=total?' done':'');
-        l.c.textContent='$'+(n*l.p.out/1e6).toFixed(6);
-        if(n<total) all=false;
+  var PRESETS = [
+    {key:"luminal", label:"Luminal's example", rpd:100000, tin:1024, tout:512, cache:50, person:0},
+    {key:"support", label:"Support chat", rpd:20000, tin:3000, tout:400, cache:70, person:100},
+    {key:"rag", label:"RAG search", rpd:50000, tin:6000, tout:300, cache:30, person:100},
+    {key:"agent", label:"Coding agent", rpd:5000, tin:20000, tout:1500, cache:80, person:60},
+    {key:"batch", label:"Nightly batch", rpd:500000, tin:800, tout:150, cache:60, person:0}
+  ];
+  function volume(w){
+    var reqM = w.rpd * DAYS;
+    var inTok = reqM * w.tin;
+    var cached = inTok * (w.cache/100);
+    return {req:reqM, input:inTok, cached:cached, uncached:inTok-cached, output:reqM*w.tout, total:inTok + reqM*w.tout};
+  }
+  function cost(v, p){
+    return (v.uncached*p.inP + v.cached*p.cacheP + v.output*p.outP) / 1e6;
+  }
+  function round2(x){ return Math.round(x*100)/100; }
+  function currentPrice(prov, prices, peakShare){
+    // prices are what the user sees (off-peak for DeepSeek); blend in peak hours if the provider has them
+    var m = prov && prov.peakMult ? (1 + (prov.peakMult-1)*(peakShare/100)) : 1;
+    return {inP:prices.inP*m, cacheP:prices.cacheP*m, outP:prices.outP*m};
+  }
+  function seconds(tout, tps){ return tps ? tout / tps : null; }
+  function plan(w){
+    // recommended split between fast and slow
+    var slowSec = seconds(w.tout, MODELS.slow.tps);
+    var share = w.person/100;
+    if (share > 0 && slowSec <= PERSON_OK_SECONDS) share = 0; // slow is quick enough for a person
+    var mode = share === 0 ? "slow" : (share === 1 ? "fast" : "route");
+    return {fastShare:share, mode:mode};
+  }
+  function compute(w, prov, prices, peakShare, curTps){
+    var v = volume(w);
+    var c = {
+      fast: cost(v, MODELS.fast),
+      slow: cost(v, MODELS.slow),
+      classic: cost(v, MODELS.classic),
+      current: cost(v, currentPrice(prov, prices, peakShare))
+    };
+    var p = plan(w);
+    var planCost = c.fast*p.fastShare + c.slow*(1-p.fastShare);
+    var avgRpm = w.rpd / 1440;
+    var busyRpm = avgRpm * w.burst;
+    var fastRpmAvg = avgRpm*p.fastShare, slowRpmAvg = avgRpm*(1-p.fastShare);
+    function status(x, lim){ if (lim == null) return "na"; var r = x/lim; return r > 1 ? "over" : (r >= 0.7 ? "tight" : "ok"); }
+    var limits = [
+      {bucket:"deepseek-fast", avg:fastRpmAvg, busy:fastRpmAvg*w.burst, limit:MODELS.fast.rpm},
+      {bucket:"deepseek-slow", avg:slowRpmAvg, busy:slowRpmAvg*w.burst, limit:MODELS.slow.rpm},
+      {bucket:"Account, all text models", avg:avgRpm, busy:busyRpm, limit:ACCOUNT_RPM},
+      {bucket:"Burst, per second", avg:avgRpm/60, busy:busyRpm/60, limit:BURST_RPS, unit:"rps"}
+    ];
+    limits.forEach(function(l){ l.status = (l.busy === 0 ? "ok" : status(l.busy, l.limit)); l.avgStatus = status(l.avg, l.limit); });
+    var personReqMonth = w.rpd * DAYS * (w.person/100);
+    var slowSec = seconds(w.tout, MODELS.slow.tps), fastSec = seconds(w.tout, MODELS.fast.tps);
+    return {
+      volume:v, costs:c, plan:p, planCost:planCost,
+      savings:c.current - planCost,
+      savingsPct: c.current > 0 ? (c.current - planCost)/c.current*100 : 0,
+      secs:{fast:fastSec, slow:slowSec, classic:null, current:seconds(w.tout, curTps)},
+      hoursSavedForPeople: p.fastShare > 0 ? personReqMonth*(slowSec-fastSec)/3600 : 0,
+      fastPremium: c.fast - c.slow,
+      avgRpm:avgRpm, busyRpm:busyRpm, limits:limits,
+      inflightBusy: (busyRpm/60) * (p.fastShare*fastSec + (1-p.fastShare)*slowSec)
+    };
+  }
+  function validate(w){
+    var e = {};
+    if (!isFinite(w.rpd) || w.rpd < 1 || Math.floor(w.rpd) !== w.rpd) e.rpd = "Enter a whole number of requests, 1 or more.";
+    else if (w.rpd > 1e9) e.rpd = "That is over a billion requests a day; enter 1,000,000,000 or less.";
+    if (!isFinite(w.tin) || w.tin < 0) e.tin = "Enter 0 or more input tokens.";
+    else if (w.tin > 1048576) e.tin = "DeepSeek V4.1 Flash takes up to 1,048,576 tokens of context.";
+    if (!isFinite(w.tout) || w.tout < 1) e.tout = "Enter 1 or more output tokens.";
+    else if (w.tout > 384000) e.tout = "DeepSeek V4.1 Flash returns at most 384,000 tokens per answer.";
+    return e;
+  }
+  function validatePrices(p){
+    if (![p.inP,p.cacheP,p.outP].every(function(x){return isFinite(x) && x >= 0;})) return "Prices must be numbers, 0 or more.";
+    if (p.inP > 1000 || p.outP > 1000) return "Prices are per million tokens; values over $1,000 look like a typo.";
+    return "";
+  }
+  return {DAYS:DAYS, BASE_URL:BASE_URL, MODELS:MODELS, PROVIDERS:PROVIDERS, PRESETS:PRESETS, ACCOUNT_RPM:ACCOUNT_RPM, PERSON_OK_SECONDS:PERSON_OK_SECONDS,
+          volume:volume, cost:cost, round2:round2, currentPrice:currentPrice, plan:plan, compute:compute, validate:validate, validatePrices:validatePrices};
+})();
+
+var CODE = (function(){
+  var B = "https://flash.luminal.cloud/v1";
+  function q(s){ return '"' + s + '"'; }
+  function gen(sdk, o){
+    // o: {model, route, stream, prov}
+    var wasBase = o.prov && o.prov.base ? o.prov.base : null;
+    var wasModel = o.prov && o.prov.model ? o.prov.model : null;
+    var baseC = wasBase ? "  # was " + wasBase : "";
+    var m = o.route ? "pick_model(person_waiting=True)" : q(o.model);
+    var mJs = o.route ? "pickModel(true)" : q(o.model);
+    var modelC = wasModel ? "  # was " + wasModel : "";
+    var L = [];
+    if (sdk === "python") {
+      L.push("# pip install openai","import os","from openai import OpenAI","",
+        "client = OpenAI(",
+        "    base_url=" + q(B) + "," + baseC,
+        "    api_key=os.environ[\"LUMINAL_API_KEY\"],",
+        "    timeout=120,     # deepseek-slow writes about 40 tokens/s; leave room for long answers",
+        "    max_retries=3,   # retries 429 and 5xx, honoring Retry-After",")","");
+      if (o.route) L.push("def pick_model(person_waiting: bool) -> str:","    return \"deepseek-fast\" if person_waiting else \"deepseek-slow\"","");
+      if (!o.stream) {
+        L.push("resp = client.chat.completions.create(",
+          "    model=" + m + "," + modelC,
+          "    messages=[{\"role\": \"user\", \"content\": \"Hello\"}],",")",
+          "print(resp.choices[0].message.content)",
+          "details = resp.usage.prompt_tokens_details",
+          "print(\"cached input tokens:\", getattr(details, \"cached_tokens\", 0))");
+      } else {
+        L.push("stream = client.chat.completions.create(",
+          "    model=" + m + "," + modelC,
+          "    messages=[{\"role\": \"user\", \"content\": \"Hello\"}],",
+          "    stream=True,",")",
+          "for chunk in stream:",
+          "    if chunk.choices and chunk.choices[0].delta.content:",
+          "        print(chunk.choices[0].delta.content, end=\"\", flush=True)",
+          "# If the stream breaks partway, treat the answer as incomplete.");
+      }
+    } else if (sdk === "node") {
+      var bc = wasBase ? "  // was " + wasBase : "", mc = wasModel ? "  // was " + wasModel : "";
+      L.push("// npm install openai","import OpenAI from \"openai\";","",
+        "const client = new OpenAI({",
+        "  baseURL: " + q(B) + "," + bc,
+        "  apiKey: process.env.LUMINAL_API_KEY,",
+        "  timeout: 120_000,  // deepseek-slow writes about 40 tokens/s",
+        "  maxRetries: 3,     // retries 429 and 5xx, honoring Retry-After",
+        "});","");
+      if (o.route) L.push("const pickModel = (personWaiting) => (personWaiting ? \"deepseek-fast\" : \"deepseek-slow\");","");
+      if (!o.stream) {
+        L.push("const resp = await client.chat.completions.create({",
+          "  model: " + mJs + "," + mc,
+          "  messages: [{ role: \"user\", content: \"Hello\" }],","});",
+          "console.log(resp.choices[0].message.content);",
+          "console.log(\"cached input tokens:\", resp.usage?.prompt_tokens_details?.cached_tokens ?? 0);");
+      } else {
+        L.push("const stream = await client.chat.completions.create({",
+          "  model: " + mJs + "," + mc,
+          "  messages: [{ role: \"user\", content: \"Hello\" }],",
+          "  stream: true,","});",
+          "for await (const chunk of stream) {",
+          "  process.stdout.write(chunk.choices[0]?.delta?.content ?? \"\");","}");
+      }
+    } else if (sdk === "langchain") {
+      L.push("# pip install langchain-openai","import os","from langchain_openai import ChatOpenAI","");
+      if (o.route) L.push("def pick_model(person_waiting: bool) -> str:","    return \"deepseek-fast\" if person_waiting else \"deepseek-slow\"","");
+      L.push("llm = ChatOpenAI(",
+        "    model=" + m + "," + modelC,
+        "    base_url=" + q(B) + "," + baseC,
+        "    api_key=os.environ[\"LUMINAL_API_KEY\"],",
+        "    timeout=120,",
+        "    max_retries=3,",")","");
+      if (!o.stream) L.push("print(llm.invoke(\"Hello\").content)");
+      else L.push("for chunk in llm.stream(\"Hello\"):","    print(chunk.content, end=\"\", flush=True)");
+    } else if (sdk === "litellm") {
+      var lm = o.route ? null : o.model;
+      L.push("# pip install litellm","import os","import litellm","");
+      if (o.route) L.push("def pick_model(person_waiting: bool) -> str:","    return \"openai/deepseek-fast\" if person_waiting else \"openai/deepseek-slow\"","");
+      L.push("resp = litellm.completion(",
+        "    model=" + (o.route ? "pick_model(person_waiting=True)" : q("openai/" + lm)) + ",  # openai/ = any OpenAI-compatible endpoint",
+        "    api_base=" + q(B) + ",",
+        "    api_key=os.environ[\"LUMINAL_API_KEY\"],",
+        "    messages=[{\"role\": \"user\", \"content\": \"Hello\"}],",
+        "    num_retries=3,",
+        "    timeout=120,");
+      if (o.stream) L.push("    stream=True,",")","for chunk in resp:","    print(chunk.choices[0].delta.content or \"\", end=\"\", flush=True)");
+      else L.push(")","print(resp.choices[0].message.content)");
+      L.push("","# Or, in a LiteLLM proxy config.yaml:","# model_list:");
+      var ids = o.route ? ["deepseek-fast","deepseek-slow"] : [o.model];
+      ids.forEach(function(id){
+        L.push("#   - model_name: " + id,"#     litellm_params:","#       model: openai/" + id,"#       api_base: " + B,"#       api_key: os.environ/LUMINAL_API_KEY");
       });
-      if(!all) requestAnimationFrame(frame);
+    } else if (sdk === "vercel") {
+      var mc2 = wasModel ? "  // was " + wasModel : "";
+      L.push("// npm install ai @ai-sdk/openai-compatible","import { createOpenAICompatible } from \"@ai-sdk/openai-compatible\";",
+        "import { " + (o.stream ? "streamText" : "generateText") + " } from \"ai\";","",
+        "const luminal = createOpenAICompatible({",
+        "  name: \"luminal\",",
+        "  baseURL: " + q(B) + ",",
+        "  apiKey: process.env.LUMINAL_API_KEY,","});","");
+      if (o.route) L.push("const pickModel = (personWaiting) => (personWaiting ? \"deepseek-fast\" : \"deepseek-slow\");","");
+      var vm = o.route ? "luminal(pickModel(true))" : "luminal(" + q(o.model) + ")";
+      if (!o.stream) L.push("const { text, usage } = await generateText({","  model: " + vm + "," + mc2,"  prompt: \"Hello\",","  maxRetries: 3,","});","console.log(text, usage);");
+      else L.push("const result = streamText({","  model: " + vm + "," + mc2,"  prompt: \"Hello\",","  maxRetries: 3,","});","for await (const part of result.textStream) process.stdout.write(part);");
+    } else if (sdk === "curl") {
+      var cm = o.route ? "deepseek-fast" : o.model;
+      L.push("curl " + B + "/chat/completions \\",
+        "  -H \"Authorization: Bearer $LUMINAL_API_KEY\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  -d '{",
+        "    \"model\": \"" + cm + "\",",
+        "    \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]" + (o.stream ? "," : ""));
+      if (o.stream) L.push("    \"stream\": true");
+      L.push("  }'");
+      if (o.route) L.push("","# Routing: send \"deepseek-fast\" when a person waits, \"deepseek-slow\" for background jobs.");
+      L.push("","# Check the key and balance first:","curl " + B + "/models -H \"Authorization: Bearer $LUMINAL_API_KEY\"","curl " + B + "/balance -H \"Authorization: Bearer $LUMINAL_API_KEY\"");
+    } else if (sdk === "env") {
+      L.push("# Zero code change for apps on the official openai Python or Node SDK,",
+        "# which read these variables when no base URL is passed in code.",
+        "OPENAI_BASE_URL=" + B,
+        "OPENAI_API_KEY=<your Luminal API key>","",
+        "# Then change only the model name your app sends:",
+        "#   " + (wasModel ? wasModel + "  ->  " : "") + (o.route ? "deepseek-fast (person waiting) / deepseek-slow (background)" : o.model));
     }
-    requestAnimationFrame(frame);
+    return L.join("\n");
   }
-  document.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){cur=+b.dataset.p;document.querySelectorAll('[data-p]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});race();});});
-  document.getElementById('replay').addEventListener('click',race);
-  var started=false;
-  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting&&!started){started=true;race();io.disconnect();}},{threshold:.25});io.observe(document.querySelector('.race'));}else race();
+  return {gen:gen};
+})();
+/*LOGIC-END*/
 
-  // calculator
-  var mode='user';
-  function v(id){return +document.getElementById(id).value;}
-  function money(x){return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-  function secs(x){return x<10?x.toFixed(1)+' s':Math.round(x)+' s';}
-  function monthly(p,rq,ti,to,ch){var n=rq*30;return n*(ti*(1-ch)*p.in+ti*ch*p.cache+to*p.out)/1e6;}
-  function calc(){
-    var rq=v('rq'),ti=v('ti'),to=v('to'),ch=v('ch')/100;
-    document.getElementById('orq').textContent=rq.toLocaleString('en-US');
-    document.getElementById('oti').textContent=ti.toLocaleString('en-US');
-    document.getElementById('oto').textContent=to.toLocaleString('en-US');
-    document.getElementById('och').textContent=Math.round(ch*100)+'%';
-    var cf=monthly(PR.fast,rq,ti,to,ch), cs=monthly(PR.slow,rq,ti,to,ch);
-    var lf=to/PR.fast.tps, ls=to/PR.slow.tps;
-    document.getElementById('pf').textContent=money(cf);
-    document.getElementById('ps').textContent=money(cs);
-    document.getElementById('lf').textContent=secs(lf);
-    document.getElementById('ls').textContent=secs(ls);
-    var recFast = mode==='user';
-    document.getElementById('cardf').className='card f'+(recFast?' rec':'');
-    document.getElementById('cards').className='card s'+(recFast?'':' rec');
-    var saved=ls-lf, extra=cf-cs, hours=saved*rq*30/3600;
-    var msg = recFast
-      ? 'Fast saves about '+secs(saved)+' on every answer, roughly '+Math.round(hours).toLocaleString('en-US')+' hours of waiting a month across your users, for '+money(extra)+' more per month than Slow.'
-      : 'Nobody is waiting, so Slow does the same work for '+money(extra)+' less per month. Each answer takes about '+secs(ls)+' instead of '+secs(lf)+'.';
-    document.getElementById('verdict').textContent=msg;
-  }
-  ['rq','ti','to','ch'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
-  document.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});calc();});});
-  calc();
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fmtUSD = function(x){
+    if (!isFinite(x)) return "n/a";
+    var a = Math.abs(x);
+    var s = a >= 100000 ? Math.round(a).toLocaleString("en-US") : a.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
+    return (x < 0 ? "-$" : "$") + s;
+  };
+  var fmtN = function(x, d){ return x.toLocaleString("en-US",{maximumFractionDigits:d==null?0:d, minimumFractionDigits:d==null?0:d}); };
+  var fmtTok = function(x){
+    if (x >= 1e12) return fmtN(x/1e12,2) + "T";
+    if (x >= 1e9) return fmtN(x/1e9,2) + "B";
+    if (x >= 1e6) return fmtN(x/1e6,1) + "M";
+    return fmtN(x);
+  };
+  var fmtSec = function(s){ if (s == null) return "not published"; if (s < 1) return fmtN(s,2) + " s"; if (s < 60) return fmtN(s,1) + " s"; return fmtN(s/60,1) + " min"; };
 
-  // streaming block
-  var smodel='deepseek-slow', sid=0;
-  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function setReq(){
-    document.getElementById('req').textContent='curl https://flash.luminal.cloud/v1/chat/completions \\\n  -H "Authorization: Bearer $LUMINAL_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "model": "'+smodel+'",\n    "messages": [{"role": "user", "content": "Hello"}],\n    "stream": true\n  }\'';
+  var state = {preset:"luminal", prov:"deepseek", sdk:"python", stream:false};
+  var SDKS = [["python","Python · openai"],["node","Node · openai"],["langchain","LangChain"],["litellm","LiteLLM"],["vercel","Vercel AI SDK"],["curl","curl"],["env","Env vars only"]];
+
+  // build preset chips
+  var pc = $("presets");
+  LUM.PRESETS.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = p.label; b.dataset.key = p.key;
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){ applyPreset(p.key); update(); });
+    pc.appendChild(b);
+  });
+  // providers
+  var ps = $("prov");
+  LUM.PROVIDERS.forEach(function(p){ var o = document.createElement("option"); o.value = p.key; o.textContent = p.label; ps.appendChild(o); });
+  // tabs
+  var tabs = $("tabs");
+  SDKS.forEach(function(s, i){
+    var t = document.createElement("button");
+    t.type = "button"; t.className = "tab"; t.id = "tab-" + s[0]; t.setAttribute("role","tab");
+    t.setAttribute("aria-controls","codepre"); t.dataset.sdk = s[0]; t.textContent = s[1];
+    t.addEventListener("click", function(){ state.sdk = s[0]; renderCode(); });
+    t.addEventListener("keydown", function(e){
+      var idx = SDKS.findIndex(function(x){ return x[0] === state.sdk; });
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        idx = (idx + (e.key === "ArrowRight" ? 1 : SDKS.length - 1)) % SDKS.length;
+        state.sdk = SDKS[idx][0]; renderCode(); $("tab-" + state.sdk).focus();
+      }
+    });
+    tabs.appendChild(t);
+  });
+
+  function applyPreset(key){
+    var p = LUM.PRESETS.find(function(x){ return x.key === key; }); if (!p) return;
+    state.preset = key;
+    $("rpd").value = p.rpd; $("tin").value = p.tin; $("tout").value = p.tout; $("cache").value = p.cache; $("person").value = p.person;
   }
-  var reply=['Hello','!',' How',' can',' I',' help',' you',' today','?'];
-  function stream(){
-    var id=++sid, pre=document.getElementById('res'), tps=smodel==='deepseek-fast'?350:40, html='', i=0;
-    pre.innerHTML='';
-    function chunk(content,finish){
-      var o={id:'chatcmpl-illus',object:'chat.completion.chunk',model:smodel,choices:[{index:0,delta:content===null?{}:{content:content},finish_reason:finish||null}]};
-      return '<span class="d">data:</span> '+esc(JSON.stringify(o))+'\n\n';
-    }
-    function step(){
-      if(id!==sid) return;
-      if(i<reply.length){html+=chunk(reply[i]);i++;pre.innerHTML=html;pre.scrollTop=pre.scrollHeight;setTimeout(step,reduce?0:1000/tps*4);}
-      else{html+=chunk(null,'stop')+'<span class="c">data: [DONE]</span>';pre.innerHTML=html;}
-    }
-    setTimeout(step,reduce?0:250);
+  function markPreset(){
+    var w = readW();
+    var match = LUM.PRESETS.find(function(p){ return p.rpd === w.rpd && p.tin === w.tin && p.tout === w.tout && p.cache === w.cache && p.person === w.person; });
+    state.preset = match ? match.key : null;
+    Array.prototype.forEach.call(pc.children, function(b){ b.setAttribute("aria-pressed", String(!!match && b.dataset.key === match.key)); });
   }
-  document.getElementById('restream').addEventListener('click',stream);
-  document.querySelectorAll('[data-sm]').forEach(function(b){b.addEventListener('click',function(){smodel=b.dataset.sm;document.querySelectorAll('[data-sm]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});setReq();stream();});});
-  setReq();
-  var s2=false;
-  if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(e){if(e[0].isIntersecting&&!s2){s2=true;stream();io2.disconnect();}},{threshold:.3});io2.observe(document.getElementById('res'));}else stream();
+  function applyProvider(key, keepPrices){
+    var p = LUM.PROVIDERS.find(function(x){ return x.key === key; }) || LUM.PROVIDERS[0];
+    state.prov = p.key; ps.value = p.key;
+    if (!keepPrices) { $("pin").value = p.inP; $("pcache").value = p.cacheP; $("pout").value = p.outP; $("ptps").value = p.tps == null ? "" : p.tps; }
+    $("peak-wrap").hidden = !p.peakMult;
+    $("ptps-note").textContent = p.tpsNote || "";
+  }
+  function prov(){ return LUM.PROVIDERS.find(function(x){ return x.key === state.prov; }); }
+  function num(id){ var v = $(id).value; return v === "" ? NaN : Number(v); }
+  function readW(){ return {rpd:num("rpd"), tin:num("tin"), tout:num("tout"), cache:Number($("cache").value), person:Number($("person").value), burst:Number($("burst").value)}; }
+
+  var last = null;
+  function update(){
+    var w = readW();
+    $("cache-o").textContent = w.cache + "%";
+    $("person-o").textContent = w.person + "%";
+    $("burst-o").textContent = w.burst.toFixed(1) + "×";
+    $("peak-o").textContent = $("peak").value + "%";
+    markPreset();
+    var errs = LUM.validate(w);
+    ["rpd","tin","tout"].forEach(function(k){ $(k + "-err").textContent = errs[k] || ""; $(k).classList.toggle("invalid", !!errs[k]); $(k).setAttribute("aria-invalid", errs[k] ? "true" : "false"); });
+    var prices = {inP:num("pin"), cacheP:num("pcache"), outP:num("pout")};
+    var perr = LUM.validatePrices(prices);
+    $("price-err").textContent = perr;
+    ["pin","pcache","pout"].forEach(function(k){ $(k).classList.toggle("invalid", !!perr); });
+    var tps = num("ptps"); if (!(tps > 0)) tps = null;
+    if (Object.keys(errs).length || perr) { $("results").setAttribute("aria-busy","true"); return; }
+    $("results").removeAttribute("aria-busy");
+    var r = LUM.compute(w, prov(), prices, Number($("peak").value), tps);
+    last = {w:w, r:r, prices:prices};
+    render(w, r);
+    renderCode();
+    writeHash();
+  }
+
+  function render(w, r){
+    var p = prov();
+    var v = r.volume;
+    $("volume-line").textContent = fmtTok(v.total) + " tokens a month (" + fmtTok(v.input) + " input, of which " + fmtTok(v.cached) + " cached; " + fmtTok(v.output) + " output) across " + fmtN(v.req) + " requests, using a 30-day month.";
+    var planKey = r.plan.mode === "route" ? null : r.plan.mode;
+    var curLabel = p.key === "custom" ? "Your current provider" : p.label.split(" · ")[0] + " today";
+    var items = [
+      {k:"slow", name:"deepseek-slow", color:"var(--slow)", cost:r.costs.slow, sub:fmtSec(r.secs.slow) + " per answer"},
+      {k:"fast", name:"deepseek-fast", color:"var(--fast)", cost:r.costs.fast, sub:fmtSec(r.secs.fast) + " per answer"},
+      {k:"classic", name:"V4.1 Flash (classic)", color:"var(--classic)", cost:r.costs.classic, sub:"speed not published"},
+      {k:"current", name:curLabel, color:"var(--cur)", cost:r.costs.current, sub:(r.secs.current != null ? fmtSec(r.secs.current) + " per answer" : "speed unknown")}
+    ];
+    var cards = $("cards"); cards.innerHTML = "";
+    items.forEach(function(it){
+      var d = document.createElement("div");
+      d.className = "card" + (it.k === planKey ? " best" : "");
+      d.innerHTML = (it.k === planKey ? '<span class="badge">PICK</span>' : "") +
+        '<div class="k"><span class="dot" style="background:' + it.color + '"></span><span></span></div>' +
+        '<div class="v"></div><div class="s"></div>';
+      d.querySelector(".k span:last-child").textContent = it.name;
+      d.querySelector(".v").textContent = fmtUSD(it.cost) + "/mo";
+      d.querySelector(".s").textContent = it.sub;
+      cards.appendChild(d);
+    });
+    // bars
+    var max = Math.max.apply(null, items.map(function(i){ return i.cost; }).concat([r.planCost, 1e-9]));
+    var bars = $("bars"); bars.innerHTML = "";
+    var rows = items.slice();
+    if (r.plan.mode === "route") rows.unshift({k:"plan", name:"Recommended mix", color:"var(--accent)", cost:r.planCost});
+    rows.forEach(function(it){
+      var d = document.createElement("div"); d.className = "bar";
+      d.innerHTML = '<span class="name"></span><span class="track"><span class="fill"></span></span><span class="amt"></span>';
+      d.querySelector(".name").textContent = it.name;
+      d.querySelector(".amt").textContent = fmtUSD(it.cost);
+      var f = d.querySelector(".fill"); f.style.background = it.color;
+      bars.appendChild(d);
+      var pct = Math.max(0.6, it.cost / max * 100);
+      if (reduceMotion) f.style.width = pct + "%"; else requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.style.width = pct + "%"; }); });
+    });
+    // recommendation
+    var t, b;
+    var slowS = fmtSec(r.secs.slow), fastS = fmtSec(r.secs.fast);
+    if (r.plan.mode === "slow") {
+      if (w.person > 0) {
+        t = "Use deepseek-slow for everything.";
+        b = "Your answers average " + fmtN(w.tout) + " tokens, so even deepseek-slow finishes one in about " + slowS + ". That is quick enough for a person, and Fast would add " + fmtUSD(r.fastPremium) + " a month.";
+      } else {
+        t = "Nobody is waiting, so use deepseek-slow.";
+        b = "Each answer takes about " + slowS + " to generate on deepseek-slow (" + fastS + " on deepseek-fast). For a background job that delay costs nothing, and deepseek-fast would add " + fmtUSD(r.fastPremium) + " a month.";
+      }
+    } else if (r.plan.mode === "fast") {
+      t = "A person reads every answer, so use deepseek-fast.";
+      b = "Answers arrive in about " + fastS + " instead of " + slowS + ". That saves your users " + fmtN(r.hoursSavedForPeople) + " hours of waiting a month for " + fmtUSD(r.fastPremium) + " more than deepseek-slow.";
+    } else {
+      t = "Route by who is waiting: " + w.person + "% to deepseek-fast, " + (100 - w.person) + "% to deepseek-slow.";
+      b = "Live answers come back in about " + fastS + " and background work runs at Slow prices. This mix costs " + fmtUSD(r.planCost) + " a month, versus " + fmtUSD(r.costs.fast) + " if everything ran on Fast. The routing helper is in the code below.";
+    }
+    var save = r.savings;
+    if (isFinite(save)) {
+      if (save > 0.005) b += " Compared with " + (p.key === "custom" ? "what you pay now" : p.label) + ", you would save " + fmtUSD(save) + " a month (" + fmtN(r.savingsPct,0) + "%).";
+      else if (save < -0.005) b += " This plan costs " + fmtUSD(-save) + " a month more than " + (p.key === "custom" ? "what you pay now" : p.label) + "; check whether speed, limits or terms make up the difference.";
+    }
+    if (!p.sameModel && p.key !== "custom") b += " Note: Luminal serves DeepSeek V4.1 Flash, a different model from " + p.model + ", so test answer quality on your own prompts first.";
+    $("reco-title").textContent = t;
+    $("reco-body").textContent = b;
+    var kv = $("reco-kv"); kv.innerHTML = "";
+    [[fmtUSD(r.planCost), "recommended plan / month"],
+     [(isFinite(save) ? (save >= 0 ? fmtUSD(save) : "+" + fmtUSD(-save)) : "n/a"), save >= 0 ? "saved vs today / month" : "extra vs today / month"],
+     [fmtUSD(r.planCost / r.volume.req * 1000), "per 1,000 requests"]].forEach(function(x){
+      var d = document.createElement("div"); d.innerHTML = "<b></b><span></span>";
+      d.querySelector("b").textContent = x[0]; d.querySelector("span").textContent = x[1]; kv.appendChild(d);
+    });
+    renderSpeed(r);
+    renderLimits(w, r);
+  }
+
+  var speedTimer = null;
+  function renderSpeed(r){
+    var lanes = [
+      {name:"deepseek-fast", s:r.secs.fast, color:"var(--fast)"},
+      {name:"deepseek-slow", s:r.secs.slow, color:"var(--slow)"}
+    ];
+    if (r.secs.current != null) lanes.push({name:prov().label.split(" · ")[0], s:r.secs.current, color:"var(--cur)"});
+    var box = $("speed"); box.innerHTML = "";
+    lanes.forEach(function(l){
+      var d = document.createElement("div"); d.className = "lane";
+      d.innerHTML = '<span class="name"></span><span class="track"><span class="fill"></span></span><span class="t"></span>';
+      d.querySelector(".name").textContent = l.name;
+      d.querySelector(".fill").style.background = l.color;
+      d.querySelector(".t").textContent = fmtSec(l.s);
+      l.el = d.querySelector(".fill"); l.tel = d.querySelector(".t");
+      box.appendChild(d);
+    });
+    playSpeed(lanes);
+  }
+  function playSpeed(lanes){
+    if (speedTimer) cancelAnimationFrame(speedTimer);
+    var maxS = Math.max.apply(null, lanes.map(function(l){ return l.s; }));
+    if (reduceMotion) { lanes.forEach(function(l){ l.el.style.width = (l.s / maxS * 100) + "%"; }); return; }
+    // real time, capped so the slowest lane takes at most 8 s on screen
+    var scale = Math.min(1, 8 / maxS), t0 = performance.now();
+    function frame(now){
+      var el = (now - t0) / 1000 / scale, done = true;
+      lanes.forEach(function(l){
+        var f = Math.min(1, el / l.s); if (f < 1) done = false;
+        l.el.style.width = (f * 100) + "%";
+        l.tel.textContent = f < 1 ? fmtN(el,1) + " s" : fmtSec(l.s);
+      });
+      if (!done) speedTimer = requestAnimationFrame(frame);
+    }
+    lanes.forEach(function(l){ l.el.style.transition = "none"; });
+    speedTimer = requestAnimationFrame(frame);
+  }
+  $("replay").addEventListener("click", function(){ if (last) renderSpeed(last.r); });
+
+  function renderLimits(w, r){
+    var body = $("lim-body"); body.innerHTML = "";
+    var label = {ok:"fits", tight:"close to limit", over:"over default", na:"n/a"};
+    r.limits.forEach(function(l){
+      var tr = document.createElement("tr");
+      var d = l.unit === "rps" ? 2 : 1;
+      tr.innerHTML = "<td></td><td class=num></td><td class=num></td><td class=num></td><td><span class=st></span></td>";
+      tr.children[0].textContent = l.bucket;
+      tr.children[1].textContent = fmtN(l.avg, d);
+      tr.children[2].textContent = fmtN(l.busy, d);
+      tr.children[3].textContent = l.limit + (l.unit === "rps" ? " rps" : " RPM");
+      var st = tr.querySelector(".st"); st.className = "st " + l.status; st.textContent = label[l.status];
+      body.appendChild(tr);
+    });
+    var over = r.limits.filter(function(l){ return l.status === "over"; });
+    var avgOver = r.limits.filter(function(l){ return l.avgStatus === "over"; });
+    var c = $("lim-callout");
+    var inflight = "About " + fmtN(Math.max(r.inflightBusy, 0), 0) + " requests would be in flight at once in your busy hour.";
+    if (over.length) {
+      c.innerHTML = '<div class="callout"></div>';
+      var names = over.map(function(l){ return l.bucket; }).join(", ");
+      c.firstChild.textContent = (avgOver.length ? "Even your daily average (" + fmtN(r.avgRpm,1) + " RPM) is above the default limit for " + avgOver.map(function(l){ return l.bucket; }).join(", ") + ". " : "Your busy hour is above the default limit for " + names + ". ") +
+        "Luminal's docs say custom limits are available through support, so ask for them with your expected load before you move this traffic, or expect 429s. " + inflight;
+      var a = document.createElement("a"); a.href = "https://www.luminal.com/docs"; a.textContent = " Rate limits in Luminal's docs"; a.rel = "noopener"; a.target = "_blank";
+      c.firstChild.appendChild(a);
+    } else {
+      c.innerHTML = '<div class="callout good"></div>';
+      c.firstChild.textContent = "This workload fits the default limits" + (r.limits.some(function(l){ return l.status === "tight"; }) ? ", with little headroom in one bucket." : ".") + " " + inflight;
+    }
+  }
+
+  function chosenModel(){
+    var v = $("cmodel").value;
+    if (v && v !== "auto") return v;
+    if (!last) return "deepseek-slow";
+    return last.r.plan.mode === "fast" ? "deepseek-fast" : (last.r.plan.mode === "route" ? "route" : "deepseek-slow");
+  }
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function highlight(code){
+    return code.split("\n").map(function(line){
+      var h = esc(line);
+      var ci = -1, inStr = false, qch = "";
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (inStr) { if (ch === qch && line[i-1] !== "\\") inStr = false; continue; }
+        if (ch === '"' || ch === "'") { inStr = true; qch = ch; continue; }
+        if (ch === "#" && (i === 0 || /\s/.test(line[i-1]))) { ci = i; break; }
+        if (ch === "/" && line[i+1] === "/" && line[i-1] !== ":") { ci = i; break; }
+      }
+      var code = ci >= 0 ? line.slice(0, ci) : line, com = ci >= 0 ? line.slice(ci) : "";
+      var out = esc(code).replace(/(&quot;|"[^"]*"|'[^']*')/g, function(m){ return '<span class="s">' + m + "</span>"; });
+      out = out.replace(/flash\.luminal\.cloud\/v1/g, '<span class="w">flash.luminal.cloud/v1</span>');
+      return out + (com ? '<span class="c">' + esc(com) + "</span>" : "");
+    }).join("\n");
+  }
+  function renderCode(){
+    Array.prototype.forEach.call(tabs.children, function(t){ var on = t.dataset.sdk === state.sdk; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    $("codepre").setAttribute("aria-labelledby", "tab-" + state.sdk);
+    $("st-off").setAttribute("aria-pressed", String(!state.stream));
+    $("st-on").setAttribute("aria-pressed", String(state.stream));
+    var m = chosenModel(), p = prov();
+    var code = CODE.gen(state.sdk, {model: m === "route" ? "deepseek-slow" : m, route: m === "route", stream: state.stream, prov: p});
+    $("codeout").innerHTML = highlight(code);
+    $("codeout").dataset.raw = code;
+    var diff = $("diff"); diff.innerHTML = "";
+    function line(cls, text){ var d = document.createElement("div"); d.className = cls; d.textContent = text; diff.appendChild(d); }
+    if (p.base) line("m", "- base URL  " + p.base); else if (p.key !== "custom") line("m", "- base URL  (SDK default)");
+    line("p", "+ base URL  https://flash.luminal.cloud/v1");
+    if (p.model) line("m", "- model     " + p.model);
+    line("p", "+ model     " + (m === "route" ? "deepseek-fast when a person waits, deepseek-slow otherwise" : m));
+    line("p", "+ key       LUMINAL_API_KEY");
+    var mn = $("model-note");
+    mn.textContent = m === "deepseek-ai/DeepSeek-V4.1-Flash"
+      ? "deepseek-ai/DeepSeek-V4.1-Flash is Luminal's classic endpoint at its own rates; its speed is not published, so measure it on your prompts."
+      : "Both deepseek-fast and deepseek-slow serve DeepSeek V4.1 Flash; only speed, price and rate limit differ, so switching between them needs no prompt changes.";
+  }
+  $("st-off").addEventListener("click", function(){ state.stream = false; renderCode(); });
+  $("st-on").addEventListener("click", function(){ state.stream = true; renderCode(); });
+  $("cmodel").addEventListener("change", renderCode);
+
+  var toastT;
+  function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 1800); }
+  function copy(text, msg){
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(msg); } catch(e) { toast("Copy failed; select the text and copy it"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function(){ toast(msg); }, fallback); else fallback();
+  }
+  $("copycode").addEventListener("click", function(){ copy($("codeout").dataset.raw || "", "Code copied"); });
+  $("share").addEventListener("click", function(){ writeHash(); copy(location.href, "Link copied"); });
+  $("summary").addEventListener("click", function(){
+    if (!last) return;
+    var w = last.w, r = last.r, p = prov();
+    var s = [
+      "Luminal estimate (unofficial tool, prices read 11 Dec 2026, 30-day month)",
+      "Workload: " + fmtN(w.rpd) + " requests/day, " + fmtN(w.tin) + " input + " + fmtN(w.tout) + " output tokens, " + w.cache + "% cached input, " + w.person + "% with a person waiting",
+      "deepseek-slow: " + fmtUSD(r.costs.slow) + "/mo, about " + fmtSec(r.secs.slow) + " per answer",
+      "deepseek-fast: " + fmtUSD(r.costs.fast) + "/mo, about " + fmtSec(r.secs.fast) + " per answer",
+      "DeepSeek V4.1 Flash (classic): " + fmtUSD(r.costs.classic) + "/mo",
+      (p.key === "custom" ? "Current provider" : p.label) + ": " + fmtUSD(r.costs.current) + "/mo",
+      "Recommended: " + $("reco-title").textContent + " " + fmtUSD(r.planCost) + "/mo",
+      "Rate limits: " + (r.limits.some(function(l){ return l.status === "over"; }) ? "above the default limits; ask Luminal for custom limits" : "fits the default limits"),
+      "Link: " + location.href
+    ].join("\n");
+    copy(s, "Summary copied");
+  });
+
+  // URL hash state so an estimate can be shared
+  function writeHash(){
+    var w = readW();
+    var h = "rpd=" + w.rpd + "&in=" + w.tin + "&out=" + w.tout + "&cache=" + w.cache + "&person=" + w.person + "&burst=" + w.burst +
+      "&prov=" + state.prov + "&pin=" + $("pin").value + "&pc=" + $("pcache").value + "&po=" + $("pout").value + "&peak=" + $("peak").value + "&tps=" + $("ptps").value + "&sdk=" + state.sdk;
+    try { history.replaceState(null, "", "#" + h); } catch(e) {}
+  }
+  function readHash(){
+    var h = location.hash.slice(1); if (!h) return false;
+    var q = {}; h.split("&").forEach(function(kv){ var i = kv.indexOf("="); if (i > 0) q[decodeURIComponent(kv.slice(0,i))] = decodeURIComponent(kv.slice(i+1)); });
+    if (!q.rpd) return false;
+    var ok = function(v){ return v != null && v !== "" && isFinite(Number(v)); };
+    if (q.prov && LUM.PROVIDERS.some(function(p){ return p.key === q.prov; })) applyProvider(q.prov);
+    if (ok(q.rpd)) $("rpd").value = q.rpd; if (ok(q.in)) $("tin").value = q.in; if (ok(q.out)) $("tout").value = q.out;
+    if (ok(q.cache)) $("cache").value = q.cache; if (ok(q.person)) $("person").value = q.person; if (ok(q.burst)) $("burst").value = q.burst;
+    if (ok(q.pin)) $("pin").value = q.pin; if (ok(q.pc)) $("pcache").value = q.pc; if (ok(q.po)) $("pout").value = q.po;
+    if (ok(q.peak)) $("peak").value = q.peak; if (q.tps === "" || ok(q.tps)) $("ptps").value = q.tps || "";
+    if (q.sdk && SDKS.some(function(s){ return s[0] === q.sdk; })) state.sdk = q.sdk;
+    return true;
+  }
+
+  ps.addEventListener("change", function(){ applyProvider(ps.value); update(); });
+  ["rpd","tin","tout","cache","person","burst","pin","pcache","pout","peak","ptps"].forEach(function(id){ $(id).addEventListener("input", update); });
+
+  // init
+  $("peak").value = 21; $("burst").value = 2;
+  applyPreset("luminal");
+  applyProvider("deepseek");
+  readHash();
+  update();
 })();
 </script>
 </body>
