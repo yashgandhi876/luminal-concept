@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luminal Fast vs. Slow, side by side (unofficial concept by Yash Gandhi)</title>
+<meta name="description" content="An unofficial concept: see DeepSeek Fast and DeepSeek Slow on Luminal stream side by side, then find the right mode for your workload with time and cost per month from Luminal's published prices.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Luminal Fast vs. Slow, side by side (unofficial concept)">
+<meta property="og:description" content="Race the two modes, then see what speed costs for your workload, using Luminal's published prices and speeds.">
+<meta property="og:url" content="https://yashgandhi876.github.io/luminal-concept/">
+<meta property="og:image" content="https://yashgandhi876.github.io/luminal-concept/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Luminal Fast vs. Slow, side by side (unofficial concept)">
+<meta name="twitter:description" content="Race the two modes and price the difference for your workload.">
+<link rel="canonical" href="https://yashgandhi876.github.io/luminal-concept/">
+<meta name="theme-color" content="#07080d">
+<style>
+:root{--bg:#07080d;--bg2:#0d0f18;--panel:#11141f;--line:#222739;--ink:#f1f3fa;--muted:#a3a9c2;--soft:#6d7390;
+  --fast:#ffd84d;--slow:#6ee7ff;--accent:#ffd84d;--good:#7cf2b0;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#1b1a33 0%,transparent 60%),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.banner{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--fast);color:#211a00;font-size:13px;font-weight:700;text-align:center;padding:7px 12px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:56px 0 8px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}.brand small{color:var(--soft);font-weight:500;font-size:12.5px;margin-left:8px}
+nav .links{display:flex;gap:18px;font-size:14px}nav .links a{color:var(--muted);text-decoration:none}
+.hero{text-align:center;padding:40px 0 26px}
+h1{font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.04em;margin:0 0 14px}
+h1 .beam{background:linear-gradient(90deg,var(--slow),#fff 45%,var(--fast));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:18px;max-width:38em;margin:0 auto 22px}
+.btn{display:inline-flex;gap:8px;align-items:center;padding:12px 18px;border-radius:10px;font-weight:800;text-decoration:none;font-size:15px;border:1px solid transparent;font-family:inherit;cursor:pointer}
+.btn.primary{background:var(--fast);color:#1c1600}.btn.ghost{border-color:var(--line);color:var(--ink);background:transparent}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid #8b80ff;outline-offset:2px}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px;text-align:left}
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.lane .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lane .hd b{font-family:var(--mono);font-size:13.5px}
+.lane.fast .hd b{color:var(--fast)}.lane.slow .hd b{color:var(--slow)}
+.lane .hd .tag{font-size:11.5px;color:var(--soft)}
+.lane .hd .meter{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.lane .out{height:250px;overflow:auto;padding:14px 16px;font-size:14.5px;color:#dfe3f2;white-space:pre-wrap}
+.lane .bar{height:4px;background:#1a1e2c}.lane .bar i{display:block;height:100%;width:0}
+.lane.fast .bar i{background:var(--fast)}.lane.slow .bar i{background:var(--slow)}
+.lane .ft{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft);font-family:var(--mono)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{font-family:inherit;font-size:13px;color:var(--ink);background:#151929;border:1px solid var(--line);border-radius:99px;padding:8px 13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#0b0c12;font-weight:800}
+.note{font-size:12.5px;color:var(--soft);margin-top:12px;text-align:center}
+.illus{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#211a00;background:var(--fast);border-radius:5px;padding:1px 6px;vertical-align:2px}
+section{padding:66px 0;border-top:1px solid #161a28}
+h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.1;margin:0 0 10px}
+.sub{color:var(--muted);max-width:46em;margin:0 0 26px;font-size:16.5px}
+.calc{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.field{margin-bottom:14px}
+.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.field label output{font-family:var(--mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--fast)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode button{font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:#151929;color:var(--muted);cursor:pointer;font-size:13.5px;text-align:left}
+.mode button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:#1b2033}
+.mode button b{display:block;color:var(--ink);font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.card.rec{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
+.card .badge{position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#062b18;background:var(--good);border-radius:6px;padding:2px 8px;display:none}
+.card.rec .badge{display:inline-block}
+.card h3{margin:0 0 4px;font-family:var(--mono);font-size:15px}
+.card.f h3{color:var(--fast)}.card.s h3{color:var(--slow)}
+.card .big{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+.card .row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);padding:6px 0;border-top:1px solid #1b2030}
+.card .row span:last-child{font-family:var(--mono);color:var(--ink)}
+.verdict{margin-top:14px;padding:16px 18px;border-radius:14px;background:#141a14;border:1px solid #234a33;color:#cdf7df;font-size:15.5px}
+.code{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.codebox{background:#0a0c13;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.codebox .hd{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+.codebox pre{margin:0;padding:14px;font-family:var(--mono);font-size:12.3px;line-height:1.55;color:#d6dbef;white-space:pre-wrap;word-break:break-word;min-height:240px;max-height:320px;overflow:auto}
+.codebox pre .d{color:var(--soft)}.codebox pre .c{color:var(--fast)}
+details.fixes{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 22px}
+details.fixes summary{cursor:pointer;font-weight:800;font-size:20px;padding:14px 0}
+.fixlist{list-style:none;padding:0;margin:0 0 14px}
+.fixlist li{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.fixlist b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.fixlist .was{color:#ffb4a1}
+footer{padding:36px 0 60px;color:var(--soft);font-size:13px;border-top:1px solid #161a28}
+@media (max-width:900px){.race,.calc,.cards,.code{grid-template-columns:1fr}.fixlist li{grid-template-columns:1fr;gap:6px}nav .links{display:none}.lane .out{height:200px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="banner" role="note">Unofficial concept by Yash Gandhi. Not affiliated with or endorsed by Luminal.</div>
+<div class="wrap">
+  <nav aria-label="Concept sections"><div class="brand">Luminal <small>Fast vs. Slow, a concept</small></div>
+    <div class="links"><a href="#race">Race</a><a href="#pick">Pick a mode</a><a href="#stream">Streaming</a><a href="#fixes">What this fixes</a></div></nav>
+
+  <header class="hero" id="race">
+    <h1>Inference at the <span class="beam">speed of light.</span></h1>
+    <p class="lede">Luminal serves models on its own compiled inference stack, with two ways to run DeepSeek: Fast for interactive work where response speed matters, Slow for work that can trade speed for lower token costs. Here they are, side by side.</p>
+    <div class="race" aria-label="Side by side streaming race">
+      <div class="lane fast"><div class="hd"><b>deepseek-fast</b><span class="tag">roughly 350 tok/s</span><span class="meter" id="mf">0 tok</span></div><div class="bar"><i id="bf"></i></div><div class="out" id="of" aria-live="off"></div><div class="ft"><span id="tf">0.0 s</span><span id="cf">$0.000000</span></div></div>
+      <div class="lane slow"><div class="hd"><b>deepseek-slow</b><span class="tag">roughly 40 tok/s</span><span class="meter" id="ms">0 tok</span></div><div class="bar"><i id="bs"></i></div><div class="out" id="os" aria-live="off"></div><div class="ft"><span id="ts">0.0 s</span><span id="cs">$0.000000</span></div></div>
+    </div>
+    <div class="controls" role="group" aria-label="Choose a prompt">
+      <button class="chip" data-p="0" aria-pressed="true">Explain a compiler in plain words</button>
+      <button class="chip" data-p="1">Review this function</button>
+      <button class="chip" data-p="2">Draft a support reply</button>
+      <button class="chip" id="replay">Replay</button>
+    </div>
+    <p class="note">A simulation, not a live call: both answers are the same <span class="illus">illustrative</span> text, streamed at the speeds and output prices Luminal publishes. Real speed varies by workload, as Luminal notes.</p>
+    <div style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn primary" href="#pick">Which mode fits my workload?</a><a class="btn ghost" href="https://luminal.com/">Get an API key on luminal.com</a></div>
+  </header>
+</div>
+
+<main>
+  <section id="pick" aria-labelledby="ph">
+    <div class="wrap">
+      <h2 id="ph">What does speed cost for your workload?</h2>
+      <p class="sub">Luminal's calculator compares its price with other providers. This one answers the next question a buyer has: how much faster is Fast for me, and what does that speed cost each month? Prices are Luminal's published per-million rates. The defaults match the example on luminal.com, which comes to $324.71 a month on Slow.</p>
+      <div class="calc">
+        <div class="panel">
+          <div class="field"><label for="rq">Requests per day <output id="orq"></output></label><input id="rq" type="range" min="1000" max="1000000" step="1000" value="100000"></div>
+          <div class="field"><label for="ti">Input tokens per request <output id="oti"></output></label><input id="ti" type="range" min="64" max="16384" step="64" value="1024"></div>
+          <div class="field"><label for="to">Output tokens per request <output id="oto"></output></label><input id="to" type="range" min="32" max="8192" step="32" value="512"></div>
+          <div class="field"><label for="ch">Cache hit rate <output id="och"></output></label><input id="ch" type="range" min="0" max="95" step="5" value="50"></div>
+          <div class="field"><label>Who waits for the answer?</label>
+            <div class="mode" role="group" aria-label="Latency need">
+              <button data-m="user" aria-pressed="true"><b>A person</b>chat, IDE, live tools</button>
+              <button data-m="batch" aria-pressed="false"><b>Nobody</b>batch, evals, pipelines</button>
+            </div></div>
+        </div>
+        <div>
+          <div class="cards">
+            <div class="card f" id="cardf"><span class="badge">Recommended</span><h3>deepseek-fast</h3><div class="big" id="pf">$0</div><div style="color:var(--soft);font-size:13px">per month</div>
+              <div class="row"><span>Time per response</span><span id="lf"></span></div><div class="row"><span>Rate limit</span><span>25 RPM</span></div><div class="row"><span>Output price</span><span>$1.7100 / M</span></div></div>
+            <div class="card s" id="cards"><span class="badge">Recommended</span><h3>deepseek-slow</h3><div class="big" id="ps">$0</div><div style="color:var(--soft);font-size:13px">per month</div>
+              <div class="row"><span>Time per response</span><span id="ls"></span></div><div class="row"><span>Rate limit</span><span>45 RPM</span></div><div class="row"><span>Output price</span><span>$0.1400 / M</span></div></div>
+          </div>
+          <div class="verdict" id="verdict" role="status"></div>
+          <p class="note" style="text-align:left">Monthly cost = requests x 30 days x (uncached input + cached input + output tokens x Luminal's per-million price). Time per response is output tokens divided by the published approximate speed, ignoring network and queueing. Default accounts share 80 RPM across text models, so high request volumes need a dedicated plan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stream" aria-labelledby="sh">
+    <div class="wrap">
+      <h2 id="sh">The response block, filled in</h2>
+      <p class="sub">On luminal.com the hero's "Response 200 · streaming" panel is empty. Seeing the first chunks arrive is the fastest way to show what "fast" means, so here the same request streams its answer.</p>
+      <div class="code">
+        <div class="codebox"><div class="hd"><span>Request</span><span>cURL</span></div><pre id="req"></pre></div>
+        <div class="codebox"><div class="hd"><span>Response 200 · streaming</span><span class="illus">illustrative</span></div><pre id="res" aria-live="off"></pre></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="chip" id="restream">Stream again</button><button class="chip" data-sm="deepseek-fast" aria-pressed="false">as deepseek-fast</button><button class="chip" data-sm="deepseek-slow" aria-pressed="true">as deepseek-slow</button></div>
+    </div>
+  </section>
+
+  <section id="fixes" aria-labelledby="fh">
+    <div class="wrap">
+      <details class="fixes" open><summary id="fh">What this concept fixes</summary>
+        <ul class="fixlist">
+          <li><div><b>Seen on luminal.com</b><span class="was">"Fast" and "Slow" are described in words and numbers (roughly 350 vs. 40 tokens per second), but a visitor never sees the difference.</span></div><div><b>In this concept</b><span>A side by side race at the published speeds, with time and output cost ticking up live.</span></div></li>
+          <li><div><b>Seen on luminal.com</b><span class="was">The calculator answers "is Luminal cheaper than other providers", using Slow pricing, but not "which of your two modes should I use".</span></div><div><b>In this concept</b><span>A workload picker that prices both modes, shows time per response, and recommends one based on who waits for the answer.</span></div></li>
+          <li><div><b>Seen on luminal.com</b><span class="was">The hero code sample's "Response 200 · streaming" block has no content.</span></div><div><b>In this concept</b><span>The response streams in as OpenAI-compatible chunks, at either mode's speed.</span></div></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><p>Unofficial concept by Yash Gandhi, a software engineer. Not affiliated with or endorsed by Luminal. Model names, speeds, prices, rate limits and the calculator example come from luminal.com as of December 2026. Streamed answers are illustrative text and no API is called.</p></div></footer>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PR={fast:{tps:350,in:0.4275,cache:0.0087,out:1.71,name:'deepseek-fast'},slow:{tps:40,in:0.07,cache:0.0014,out:0.14,name:'deepseek-slow'}};
+  var TEXT=[
+    "A compiler turns a program written for people into instructions written for a machine.\n\nFor AI models the idea is the same. The model is a graph of math operations. A compiler can rewrite that graph, fuse steps together and emit code shaped for one specific chip, instead of running each operation through a general purpose runtime.\n\nThe payoff is less overhead between a request and the hardware, which shows up as more tokens per second and a lower cost per token.",
+    "Two things stand out in this function.\n\n1. The loop re-reads the config on every iteration. Hoist it above the loop.\n2. The error from the network call is swallowed. Return it, or at least log it with the request id.\n\nSmaller notes: the variable name `tmp2` hides what it holds (it is the retry deadline), and the early return on an empty list can move to the top so the happy path reads straight down.\n\nWith those changes the function is shorter and failures become visible.",
+    "Hi Priya,\n\nThanks for flagging this, and sorry for the trouble. I checked your account and the duplicate charge on the 3rd was a retry from our side. I have refunded it, and you should see it back on your card within 5 to 7 business days.\n\nI also turned on a notification so you will hear from us before any future retry.\n\nIf anything else looks off, reply here and I will look at it right away.\n\nBest,\nSam"
+  ];
+  // approx tokens: ~4 chars per token
+  function toks(s){return Math.max(1,Math.round(s.length/4));}
+  var cur=0, runId=0;
+  function lane(key,el){return {o:document.getElementById('o'+el),m:document.getElementById('m'+el),b:document.getElementById('b'+el),t:document.getElementById('t'+el),c:document.getElementById('c'+el),p:PR[key]};}
+  var L=[lane('fast','f'),lane('slow','s')];
+  function race(){
+    var id=++runId, text=TEXT[cur], total=toks(text), t0=performance.now();
+    L.forEach(function(l){l.o.textContent='';l.done=false;});
+    function frame(now){
+      if(id!==runId) return;
+      var el=(now-t0)/1000, all=true;
+      L.forEach(function(l){
+        var n=reduce?total:Math.min(total,Math.floor(el*l.p.tps));
+        var chars=Math.round(text.length*n/total);
+        l.o.textContent=text.slice(0,chars); l.o.scrollTop=l.o.scrollHeight;
+        l.m.textContent=n+' / '+total+' tok';
+        l.b.style.width=(n/total*100)+'%';
+        var secs=n<total?el:total/l.p.tps;
+        l.t.textContent=(reduce?total/l.p.tps:secs).toFixed(1)+' s'+(n>=total?' done':'');
+        l.c.textContent='$'+(n*l.p.out/1e6).toFixed(6);
+        if(n<total) all=false;
+      });
+      if(!all) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  document.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){cur=+b.dataset.p;document.querySelectorAll('[data-p]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});race();});});
+  document.getElementById('replay').addEventListener('click',race);
+  var started=false;
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting&&!started){started=true;race();io.disconnect();}},{threshold:.25});io.observe(document.querySelector('.race'));}else race();
+
+  // calculator
+  var mode='user';
+  function v(id){return +document.getElementById(id).value;}
+  function money(x){return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function secs(x){return x<10?x.toFixed(1)+' s':Math.round(x)+' s';}
+  function monthly(p,rq,ti,to,ch){var n=rq*30;return n*(ti*(1-ch)*p.in+ti*ch*p.cache+to*p.out)/1e6;}
+  function calc(){
+    var rq=v('rq'),ti=v('ti'),to=v('to'),ch=v('ch')/100;
+    document.getElementById('orq').textContent=rq.toLocaleString('en-US');
+    document.getElementById('oti').textContent=ti.toLocaleString('en-US');
+    document.getElementById('oto').textContent=to.toLocaleString('en-US');
+    document.getElementById('och').textContent=Math.round(ch*100)+'%';
+    var cf=monthly(PR.fast,rq,ti,to,ch), cs=monthly(PR.slow,rq,ti,to,ch);
+    var lf=to/PR.fast.tps, ls=to/PR.slow.tps;
+    document.getElementById('pf').textContent=money(cf);
+    document.getElementById('ps').textContent=money(cs);
+    document.getElementById('lf').textContent=secs(lf);
+    document.getElementById('ls').textContent=secs(ls);
+    var recFast = mode==='user';
+    document.getElementById('cardf').className='card f'+(recFast?' rec':'');
+    document.getElementById('cards').className='card s'+(recFast?'':' rec');
+    var saved=ls-lf, extra=cf-cs, hours=saved*rq*30/3600;
+    var msg = recFast
+      ? 'Fast saves about '+secs(saved)+' on every answer, roughly '+Math.round(hours).toLocaleString('en-US')+' hours of waiting a month across your users, for '+money(extra)+' more per month than Slow.'
+      : 'Nobody is waiting, so Slow does the same work for '+money(extra)+' less per month. Each answer takes about '+secs(ls)+' instead of '+secs(lf)+'.';
+    document.getElementById('verdict').textContent=msg;
+  }
+  ['rq','ti','to','ch'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
+  document.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});calc();});});
+  calc();
+
+  // streaming block
+  var smodel='deepseek-slow', sid=0;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function setReq(){
+    document.getElementById('req').textContent='curl https://flash.luminal.cloud/v1/chat/completions \\\n  -H "Authorization: Bearer $LUMINAL_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "model": "'+smodel+'",\n    "messages": [{"role": "user", "content": "Hello"}],\n    "stream": true\n  }\'';
+  }
+  var reply=['Hello','!',' How',' can',' I',' help',' you',' today','?'];
+  function stream(){
+    var id=++sid, pre=document.getElementById('res'), tps=smodel==='deepseek-fast'?350:40, html='', i=0;
+    pre.innerHTML='';
+    function chunk(content,finish){
+      var o={id:'chatcmpl-illus',object:'chat.completion.chunk',model:smodel,choices:[{index:0,delta:content===null?{}:{content:content},finish_reason:finish||null}]};
+      return '<span class="d">data:</span> '+esc(JSON.stringify(o))+'\n\n';
+    }
+    function step(){
+      if(id!==sid) return;
+      if(i<reply.length){html+=chunk(reply[i]);i++;pre.innerHTML=html;pre.scrollTop=pre.scrollHeight;setTimeout(step,reduce?0:1000/tps*4);}
+      else{html+=chunk(null,'stop')+'<span class="c">data: [DONE]</span>';pre.innerHTML=html;}
+    }
+    setTimeout(step,reduce?0:250);
+  }
+  document.getElementById('restream').addEventListener('click',stream);
+  document.querySelectorAll('[data-sm]').forEach(function(b){b.addEventListener('click',function(){smodel=b.dataset.sm;document.querySelectorAll('[data-sm]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});setReq();stream();});});
+  setReq();
+  var s2=false;
+  if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(e){if(e[0].isIntersecting&&!s2){s2=true;stream();io2.disconnect();}},{threshold:.3});io2.observe(document.getElementById('res'));}else stream();
+})();
+</script>
+</body>
+</html>
